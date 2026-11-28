@@ -1,0 +1,271 @@
+﻿@{
+    ViewData["Title"] = "Home Page";
+}
+
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        const API_BASE_URL = '@ViewBag.ApiBaseUrl';
+
+        $("#year").prop("disabled", true);
+
+        $("#btnRunPayroll, #btnViewPayroll").prop("disabled", true);
+
+        $("#month").change(function () {
+
+            const selectedMonth = $(this).val();
+
+            $("#year").empty();
+
+            $("#year").append(
+                '<option value="">-- Select Year --</option>'
+            );
+
+            $("#btnRunPayroll, #btnViewPayroll")
+                .prop("disabled", true);
+
+            if (selectedMonth === "") {
+
+                $("#year").prop("disabled", true);
+                return;
+            }
+
+            // Populate years from 2021 to 2030
+            for (let year = 2021; year <= 2030; year++) {
+
+                $("#year").append(
+                    $("<option>", {
+                        value: year,
+                        text: year
+                    })
+                );
+
+            }
+
+            $("#year").prop("disabled", false);
+
+        });
+
+        $("#year").change(function () {
+
+            const selectedMonth = $("#month").val();
+            const selectedYear = $(this).val();
+
+            if (selectedMonth !== "" && selectedYear !== "") {
+
+                $("#btnRunPayroll, #btnViewPayroll")
+                    .prop("disabled", false);
+
+            }
+            else {
+
+                $("#btnRunPayroll, #btnViewPayroll")
+                    .prop("disabled", true);
+
+            }
+
+        });
+
+
+        function RunPayroll() {
+
+            var month = parseInt($("#month").val());
+            var year = parseInt($("#year").val());
+
+            if (!month || !year) {
+                alert("Please select Month and Year.");
+                return;
+            }
+
+            $.ajax({
+
+                //url: "https://localhost:7005/api/Payrolls/run",
+                url: `${API_BASE_URL}/api/Payrolls/run`,
+                type: "POST",
+                contentType: "application/json",
+
+                data: JSON.stringify({
+                    month: month,
+                    year: year
+                }),
+
+                success: function (response) {
+                    alert(response.message);
+                    console.log("Payroll Response:", response);
+
+                },
+
+                error: function (xhr) {
+
+                    console.log("Error Response:", xhr.responseJSON || xhr.responseText);
+
+                    let response = xhr.responseJSON;
+
+                    let message = response?.message
+                        || "Something went wrong while generating payroll.";
+                    alert(message);
+                    
+                }
+
+            });
+        }
+
+        function GetPayrollByMonthYear() {
+
+            var month = $("#month").val();
+            var year = $("#year").val();
+
+            if (!month || !year) {
+                alert("Please select Month and Year.");
+                return;
+            }
+
+            $.ajax({
+                //url: `https://localhost:7005/api/Payrolls/${month}/${year}`,
+                url: `${API_BASE_URL}/api/Payrolls/${month}/${year}`,
+                type: "GET",
+                dataType: "json",
+
+                success: function (response) {
+
+                    console.log("Payroll Response:", response);
+
+                    var employees = response.employees || "";
+                    var rows = "";
+
+                    $.each(employees, function (index, emp) {
+
+                        rows += `
+                                <tr>
+                                    <td>${emp.employeeId}</td>
+                                    <td>${emp.employeeName}</td>
+                                    <td>${formatAmount(emp.basicSalary)}</td>
+                                    <td>${emp.workingDays}</td>
+                                    <td>${emp.daysPresent}</td>
+                                    <td>${formatAmount(emp.grossPay)}</td>
+                                    <td>${formatAmount(emp.pfDeduction)}</td>
+                                    <td>${formatAmount(emp.professionalTax)}</td>
+                                    <td>${formatAmount(emp.netPay)}</td>
+                                </tr>
+                            `;
+                    });
+
+                    $("#payrollTableBody").html(rows);
+
+                    // Total row API summary se
+                    $("#payrollTotalRow").html(`
+                            <td colspan="2">Total (${response.totalEmployees} Employees)</td>
+                            <td colspan="6" class="text-end">Total Net Salary</td>
+                            <td>${formatAmount(response.totalNetSalary)}</td>
+                        `);
+                },
+
+                error: function (xhr) {
+                    // console.log(xhr.responseText);
+                    // alert("Payroll data not found.");
+
+
+                    console.log("Error Response:", xhr.responseJSON || xhr.responseText);
+
+                    let response = xhr.responseJSON;
+
+                    let message = response?.message
+                        || "Something went wrong while fetching payroll.";
+                    alert(message);
+                }
+            });
+        }
+
+        function formatAmount(amount) {
+            return Number(amount || 0).toLocaleString("en-IN", {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+        }
+
+        $("#btnRunPayroll").click(function () {
+
+            RunPayroll();
+
+        });
+        $("#btnViewPayroll").click(function () {
+            GetPayrollByMonthYear();
+        });
+    });
+</script>
+
+<div class="card shadow-sm border-0 mb-4">
+    <div class="card-header bg-white py-3">
+        <h5 class="mb-0">Run Monthly Payroll</h5>
+    </div>
+
+    <div class="card-body">
+        <div class="row g-3 align-items-end">
+
+            <!-- Month Dropdown -->
+            <div class="col-md-3">
+                <label class="form-label">Select Month</label>
+                <select id="month" class="form-select">
+                    <option value="">-- Select Month --</option>
+                    <option value="1">January</option>
+                    <option value="2">February</option>
+                    <option value="3">March</option>
+                    <option value="4">April</option>
+                    <option value="5">May</option>
+                    <option value="6">June</option>
+                    <option value="7">July</option>
+                    <option value="8">August</option>
+                    <option value="9">September</option>
+                    <option value="10">October</option>
+                    <option value="11">November</option>
+                    <option value="12">December</option>
+                </select>
+            </div>
+
+            <!-- Year Dropdown -->
+            <div class="col-md-3">
+                <label class="form-label">Select Year</label>
+                <select id="year" class="form-select" disabled>
+                    <option value="">-- Select Year --</option>
+                </select>
+            </div>
+
+            <!-- Buttons -->
+            <div class="col-md-6 d-flex gap-2">
+                <button id="btnRunPayroll" class="btn btn-primary" disabled>
+                    Run Payroll
+                </button>
+
+                <button id="btnViewPayroll" class="btn btn-outline-primary" disabled>
+                    View Payroll
+                </button>
+            </div>
+
+        </div>
+    </div>
+
+    <table class="table table-bordered table-striped">
+        <thead class="table-dark">
+            <tr>
+                <th>Employee ID</th>
+                <th>Name</th>
+                <th>Basic Salary</th>
+                <th>Working Days</th>
+                <th>Days Present</th>
+                <th>Gross Pay</th>
+                <th>PF Deduction</th>
+                <th>Professional Tax</th>
+                <th>Net Pay</th>
+            </tr>
+        </thead>
+
+        <tbody id="payrollTableBody">
+        </tbody>
+
+        <tfoot class="table-secondary fw-bold">
+            <tr id="payrollTotalRow">
+            </tr>
+        </tfoot>
+    </table>
+</div>
