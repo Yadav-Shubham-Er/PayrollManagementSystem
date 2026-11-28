@@ -3,10 +3,16 @@
     
     public class BusinessException : Exception
     {
-        public BusinessException(string message)
+        public int ErrorNumber { get; }
+
+        public BusinessException(string message, int errorNumber)
             : base(message)
         {
+            ErrorNumber = errorNumber;
         }
+
+
+
     }
 
 

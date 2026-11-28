@@ -35,9 +35,8 @@ namespace PayrollManagementSystem.ServiceLayer.Service
             }
             catch (SqlException ex) when (ex.Number >= 50000)
             {
-                throw new BusinessException(ex.Message);
+                throw new BusinessException(ex.Message, ex.Number);
             }
-
         }
 
 

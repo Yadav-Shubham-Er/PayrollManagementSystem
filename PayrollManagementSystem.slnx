@@ -1,4 +1,13 @@
 <Solution>
+  <Folder Name="/Database/">
+    <File Path="01_DatabaseSchema.sql" />
+    <File Path="02_SeedData.sql" />
+    <File Path="03_usp_RunPayroll.sql" />
+    <File Path="04_usp_GetPayrollByMonthYear.sql" />
+  </Folder>
+  <Folder Name="/Solution Items/">
+    <File Path="README.md" />
+  </Folder>
   <Project Path="PayrollManagementSystem/PayrollManagementSystem.csproj" />
   <Project Path="UI.PayrollManagementSystem/UI.PayrollManagementSystem.csproj" Id="7220d056-b31f-4346-944e-e924965bf183" />
 </Solution>

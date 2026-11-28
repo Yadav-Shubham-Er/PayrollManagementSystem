@@ -40,6 +40,14 @@ namespace PayrollManagementSystem.Controllers
             }
             catch (BusinessException ex)
             {
+                if (ex.ErrorNumber == 50003)
+                {
+                    return Conflict(new
+                    {
+                        success = false,
+                        message = ex.Message
+                    });
+                }
                 return BadRequest(new
                 {
                     success = false,
