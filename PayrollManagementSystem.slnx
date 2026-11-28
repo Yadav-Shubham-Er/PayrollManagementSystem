@@ -4,6 +4,7 @@
     <File Path="02_SeedData.sql" />
     <File Path="03_usp_RunPayroll.sql" />
     <File Path="04_usp_GetPayrollByMonthYear.sql" />
+    <File Path="05_usp_GetEmployeePayslip.sql" />
   </Folder>
   <Folder Name="/Solution Items/">
     <File Path="README.md" />

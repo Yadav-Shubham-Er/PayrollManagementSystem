@@ -91,7 +91,8 @@
                 }),
 
                 success: function (response) {
-                    alert(response.message);
+                    //alert(response.message);
+                    alert('Payroll run for ' + response.totalEmployees + ' Employees and Net Salary is Rs.' + response.totalNetSalary);
                     console.log("Payroll Response:", response);
 
                 },

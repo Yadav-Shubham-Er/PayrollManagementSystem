@@ -7,7 +7,7 @@
 USE PayrollDB;
 GO
 
-CREATE OR ALTER PROCEDURE dbo.usp_RunPayroll
+CREATE PROCEDURE dbo.usp_RunPayroll
 (
     @Month INT,
     @Year INT
